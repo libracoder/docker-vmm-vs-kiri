@@ -40,7 +40,7 @@ a{color:#1d4fa3}
 <tr><td>New HTTP connections</td><td class="w">1,887 /s</td><td>1,416 /s</td><td>1,395 /s</td><td>Kiri, 1.3x</td></tr>
 <tr><td>Density (20 containers)</td><td class="w">18.4 /s</td><td>4.4 /s</td><td>4.1 /s</td><td>Kiri, 4.2x</td></tr>
 </table>
-<p class="note">Green: Kiri fastest. Red: Kiri behind Docker VMM. Every figure is the median of 30 samples (latency), 5 samples (I/O and network) or 5 runs of 20 containers (density).</p>
+<p class="note">Green: Kiri fastest. Red: Kiri behind Docker VMM. Every figure is a median: 30 samples for run, exec and the API tests, 5 for every other test (density: 5 runs of 20 containers).</p>
 
 <h2>Overall</h2>
 <div class="bars">
@@ -71,7 +71,6 @@ a{color:#1d4fa3}
 <h2>Limits</h2>
 <ul>
 <li>One machine, one day. The other engines' numbers move a few percent between runs; read differences under 10% as level.</li>
-<li>Results are from the Mac only. Windows (WSL 2, Hyper-V and Docker VMM) is not part of this report.</li>
 <li>Raw per-sample data is not published; this report and <code>report.md</code> carry the medians.</li>
 </ul>
 </body></html>
