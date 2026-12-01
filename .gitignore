@@ -1,0 +1,4 @@
+# local runs (published results are in dated folders)
+results/20*T*Z/
+__pycache__/
+.DS_Store

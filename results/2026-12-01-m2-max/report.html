@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Kiri vs Docker VMM: Apple M2 Max, 1 December 2026</title>
+<style>
+@page{size:A4;margin:16mm 14mm}
+body{font:10pt/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#16181d;margin:0}
+h1{font-size:19pt;margin:6px 0 2px} h2{font-size:12.5pt;margin:18px 0 6px;border-bottom:1px solid #d8dbe1;padding-bottom:3px}
+.sub{color:#555b66;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:8.8pt;margin:4px 0 6px}
+th,td{border:1px solid #d8dbe1;padding:4px 6px;text-align:right;vertical-align:top}
+th{background:#f1f3f6;font-weight:600} td:first-child,th:first-child,td:last-child,th:last-child{text-align:left}
+td.w{font-weight:700;background:#eaf3ea} td.l{font-weight:700;background:#fbeee9;color:#a3341d}
+.kpi{display:flex;gap:8px;margin:10px 0}
+.kpi div{flex:1;border:1px solid #d8dbe1;border-radius:6px;padding:7px 9px}
+.kpi b{display:block;font-size:15pt} .kpi span{color:#555b66;font-size:8.5pt}
+.note{font-size:8.6pt;color:#3b4049} code{font:8.6pt Menlo,monospace;background:#f1f3f6;padding:0 3px;border-radius:3px}
+ol,ul{margin:4px 0 4px 18px;padding:0} li{margin:2px 0}
+.bars{margin:6px 0 2px} .bar{display:flex;align-items:center;gap:8px;font-size:8.6pt;margin:3px 0}
+.bar span{width:150px;color:#3b4049} .bar i{display:block;height:10px;border-radius:2px;background:#2f6fd6}
+.bar i.d{background:#9aa3b2} .bar i.v{background:#5a6475} .bar em{font-style:normal;color:#555b66}
+.brk{break-before:page}
+a{color:#1d4fa3}
+</style></head><body>
+<img src="../../brand/logo/kiri-horizontal-light.svg" style="height:26px">
+<h1>Kiri vs Docker VMM on macOS</h1>
+<p class="sub">Kiri 0.3.0-rc.3 vs Docker Desktop 4.101.0 (Docker VMM and Apple Virtualization) · 1 December 2026 · Apple M2 Max, 32 GB, macOS 26.6 · <b>every engine limited to 2 CPUs and 8 GB</b> · full run</p>
+<div class="kpi">
+<div><b>2.9x</b><span>Kiri faster than Docker VMM overall (geometric mean, 17 tests)</span></div>
+<div><b>15 / 17</b><span>tests won by Kiri against Docker VMM</span></div>
+<div><b>51 ms</b><span><code>docker run --rm</code>, 2.2x faster than Docker VMM</span></div>
+<div><b>1.21x</b><span>Docker VMM's own gain over Apple Virtualization</span></div>
+</div>
+
+<h2>Results (medians)</h2>
+<table>
+<tr><th>Test</th><th>Kiri</th><th>Docker VMM</th><th>Apple Virt.</th><th>Kiri vs Docker VMM</th></tr>
+<tr><td><code>docker run --rm alpine true</code></td><td class="w">50.7 ms</td><td>112 ms</td><td>136 ms</td><td>Kiri, 2.2x</td></tr>
+<tr><td><code>docker exec</code></td><td class="w">14.6 ms</td><td>33.8 ms</td><td>34.8 ms</td><td>Kiri, 2.3x</td></tr>
+<tr><td>stdout, container to host</td><td class="w">205 MB/s</td><td>145 MB/s</td><td>130 MB/s</td><td>Kiri, 1.4x</td></tr>
+<tr><td>stdin, host to container</td><td class="w">112 MB/s</td><td>101 MB/s</td><td>104 MB/s</td><td>Kiri, 1.1x</td></tr>
+<tr><td>Build (3 layers, no cache)</td><td class="l">495 ms</td><td>333 ms</td><td>375 ms</td><td>Docker VMM, 1.5x</td></tr>
+<tr><td>Warm pull</td><td class="w">251 ms</td><td>755 ms</td><td>744 ms</td><td>Kiri, 3.0x</td></tr>
+<tr><td>Parallel starts</td><td class="w">37.9 /s</td><td>17.6 /s</td><td>14.4 /s</td><td>Kiri, 2.2x</td></tr>
+<tr><td>API container lifecycle</td><td class="w">4.2 ms</td><td>65.2 ms</td><td>89.8 ms</td><td>Kiri, 15x</td></tr>
+<tr><td>API exec</td><td class="w">0.7 ms</td><td>16.3 ms</td><td>15.6 ms</td><td>Kiri, 22x</td></tr>
+<tr><td>Bind-mount write (fsync)</td><td class="l">1,481 MB/s</td><td>1,895 MB/s</td><td>1,475 MB/s</td><td>Docker VMM, 1.3x</td></tr>
+<tr><td>Bind-mount read</td><td class="w">14,532 MB/s</td><td>3,407 MB/s</td><td>2,525 MB/s</td><td>Kiri, 4.3x</td></tr>
+<tr><td>Named-volume write (fsync)</td><td class="w">2,058 MB/s</td><td>822 MB/s</td><td>1,946 MB/s</td><td>Kiri, 2.5x</td></tr>
+<tr><td>Named-volume read</td><td class="w">18,956 MB/s</td><td>6,487 MB/s</td><td>6,104 MB/s</td><td>Kiri, 2.9x</td></tr>
+<tr><td>Published port, iperf3, 1 stream</td><td class="w">35.4 Gbit/s</td><td>6.5 Gbit/s</td><td>1.6 Gbit/s</td><td>Kiri, 5.5x</td></tr>
+<tr><td>Published port, iperf3, 4 streams</td><td class="w">45.3 Gbit/s</td><td>5.4 Gbit/s</td><td>1.8 Gbit/s</td><td>Kiri, 8.3x</td></tr>
+<tr><td>New HTTP connections</td><td class="w">1,887 /s</td><td>1,416 /s</td><td>1,395 /s</td><td>Kiri, 1.3x</td></tr>
+<tr><td>Density (20 containers)</td><td class="w">18.4 /s</td><td>4.4 /s</td><td>4.1 /s</td><td>Kiri, 4.2x</td></tr>
+</table>
+<p class="note">Green: Kiri fastest. Red: Kiri behind Docker VMM. Every figure is the median of 30 samples (latency), 5 samples (I/O and network) or 5 runs of 20 containers (density).</p>
+
+<h2>Overall</h2>
+<div class="bars">
+<div class="bar"><span>Kiri vs Docker VMM</span><i style="width:290px"></i><em>2.9x faster</em></div>
+<div class="bar"><span>Kiri vs Apple Virtualization</span><i style="width:351px"></i><em>3.5x faster</em></div>
+<div class="bar"><span>Docker VMM vs Apple Virt.</span><i class="v" style="width:121px"></i><em>1.21x faster</em></div>
+<div class="bar"><span>(level)</span><i class="d" style="width:100px"></i><em>1.0x</em></div>
+</div>
+<p class="note">Geometric mean of the per-test speed ratios, so one very large win (API, network) cannot swamp the rest. Leaving out the API and iperf3 tests, Kiri is still 1.9x faster than Docker VMM.</p>
+
+<h2 class="brk">What Docker VMM changed</h2>
+<ul>
+<li><b>Faster than Apple Virtualization on most tests.</b> <code>docker run</code> 21% faster, published-port throughput 3–4x higher, bind-mount reads and writes about 30% faster, build 11% faster.</li>
+<li><b>One clear step back:</b> named-volume writes with fsync fell from 1,946 to 822 MB/s (2.4x slower).</li>
+<li><b>Where it beats Kiri:</b> the small 3-layer build (333 against 495 ms) and bind-mount writes with fsync (1,895 against 1,481 MB/s).</li>
+<li>Docker's announcement reports about 2x on file-heavy work (repository search, <code>git worktree</code>, many small files). This suite does not run those checks, so it does not test that claim directly.</li>
+</ul>
+
+<h2>How it was run</h2>
+<ol>
+<li>One Mac, one engine at a time, nothing else running inside the engines. Kiri first, then Docker Desktop with Apple Virtualization, then Docker Desktop with Docker VMM.</li>
+<li>Docker Desktop's CPUs and memory were set to Kiri's (2 CPUs, 8 GB) through Docker Desktop's settings API, checked with <code>docker info</code> before each run, and put back afterwards.</li>
+<li>The same images for every engine (<code>alpine:3.21</code>, <code>nginx:alpine</code>, <code>networkstatic/iperf3</code>), pulled through <code>mirror.gcr.io</code> and present before each run.</li>
+<li>Full run: three warm-ups per measurement, 30 latency samples, five I/O samples, 200 MiB transfers, 1 GiB storage writes, five-second network streams, 20 containers.</li>
+</ol>
+<p class="note">Reproduce: <code>git clone https://github.com/libracoder/docker-vmm-vs-kiri &amp;&amp; cd docker-vmm-vs-kiri &amp;&amp; ./run.sh</code>. It checks Docker Desktop is 4.101 or newer, matches its CPUs and memory to Kiri's, runs all three and restores Docker Desktop's settings. The test suite is <a href="https://github.com/libracoder/kiri-bench">kiri-bench</a> 1.1.0.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>One machine, one day. The other engines' numbers move a few percent between runs; read differences under 10% as level.</li>
+<li>Results are from the Mac only. Windows (WSL 2, Hyper-V and Docker VMM) is not part of this report.</li>
+<li>Raw per-sample data is not published; this report and <code>report.md</code> carry the medians.</li>
+</ul>
+</body></html>
