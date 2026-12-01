@@ -50,8 +50,12 @@ network throughput, faster bind mounts), with one step back: named-volume
 writes with fsync are 2.4x slower. It beats Kiri on the small build and on
 bind-mount writes.
 
-Docker's announcement reports about 2x on file-heavy work such as repository
-search and `git worktree`. This suite does not include those checks.
+[Docker's announcement](https://www.docker.com/blog/announcing-docker-vmm-ga/) reports about 2x on file-heavy work such as
+repository search and `git worktree`. This suite does not include those checks.
+
+The bind-mount and volume *read* figures (several GB/s) come largely from the
+guest's page cache, right after the file was written; they show how quickly
+each engine serves cached file data, not disk speed.
 
 ## Run it yourself
 
@@ -72,17 +76,18 @@ cd docker-vmm-vs-kiri
 `run.sh`:
 
 1. checks the Mac, Kiri and Docker Desktop
-2. reads Kiri's CPUs and memory and gives Docker Desktop exactly the same,
-   checked with `docker info`
+2. reads Kiri's CPUs and memory and gives Docker Desktop the same, checking
+   CPUs and memory with `docker info` before each Docker Desktop run
 3. runs the suite on Kiri, then on Docker Desktop with Apple Virtualization,
    then on Docker Desktop with Docker VMM
 4. puts Docker Desktop's backend, CPUs and memory back the way they were,
-   even if a step fails
+   also after a failure or Ctrl-C, and stops Docker Desktop again if it was
+   not running before
 5. writes `results/<time>/report.md` with the table and the overall figures
 
 Docker Desktop is switched through its own settings API, the same call its
-Settings page makes. The suite removes only the containers, images and volumes
-it created.
+Settings page makes. The suite removes the containers, volumes and images it
+created; the three test images pulled before each run stay in place.
 
 Images come through `mirror.gcr.io` so a full run stays clear of Docker Hub's
 anonymous pull limit. To use another registry or mirror:
@@ -90,11 +95,13 @@ anonymous pull limit. To use another registry or mirror:
 
 ## Fair-run rules
 
-- One engine at a time, on the same Mac, with nothing else running inside the
-  engines. `run.sh` warns when it finds running containers.
+- One engine measured at a time, on the same Mac; the other engine stays
+  idle, with nothing running inside it. `run.sh` warns when it finds running
+  containers. The order is fixed (Kiri first).
 - Identical CPUs and memory for every engine.
 - The same images, already present before each run.
-- Compare medians. Differences under about 10% are within run-to-run noise.
+- Compare medians. Differences under 10% count as level: that is within
+  run-to-run noise, and `compare.py` reports them as "level".
 - Quick runs use tiny samples and are for trying the script, not for
   publishing.
 
@@ -111,10 +118,11 @@ anonymous pull limit. To use another registry or mirror:
 | bind mount, volume | 1 GiB written with `fsync`, then read back |
 | iperf3 | Throughput through a published port, 1 and 4 streams |
 | HTTP connections | New connections per second to nginx on a published port |
-| density | Time to start 20 containers |
+| density | Containers started per second while starting 20 |
 
 The suite is [kiri-bench](https://github.com/libracoder/kiri-bench) 1.1.0,
-copied here as `bench.py` with one change: the `REGISTRY` setting for images.
+copied here as `bench.py` with two changes: the `REGISTRY` setting for images,
+and `alpine` pinned to `alpine:3.21` so every engine runs the same image.
 
 ## Licence
 

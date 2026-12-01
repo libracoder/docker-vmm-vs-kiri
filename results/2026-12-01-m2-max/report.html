@@ -8,9 +8,6 @@ table{border-collapse:collapse;width:100%;font-size:8.8pt;margin:4px 0 6px}
 th,td{border:1px solid #d8dbe1;padding:4px 6px;text-align:right;vertical-align:top}
 th{background:#f1f3f6;font-weight:600} td:first-child,th:first-child,td:last-child,th:last-child{text-align:left}
 td.w{font-weight:700;background:#eaf3ea} td.l{font-weight:700;background:#fbeee9;color:#a3341d}
-.kpi{display:flex;gap:8px;margin:10px 0}
-.kpi div{flex:1;border:1px solid #d8dbe1;border-radius:6px;padding:7px 9px}
-.kpi b{display:block;font-size:15pt} .kpi span{color:#555b66;font-size:8.5pt}
 .note{font-size:8.6pt;color:#3b4049} code{font:8.6pt Menlo,monospace;background:#f1f3f6;padding:0 3px;border-radius:3px}
 ol,ul{margin:4px 0 4px 18px;padding:0} li{margin:2px 0}
 .bars{margin:6px 0 2px} .bar{display:flex;align-items:center;gap:8px;font-size:8.6pt;margin:3px 0}
@@ -22,13 +19,6 @@ a{color:#1d4fa3}
 <img src="../../brand/logo/kiri-horizontal-light.svg" style="height:26px">
 <h1>Kiri vs Docker VMM on macOS</h1>
 <p class="sub">Kiri 0.3.0-rc.3 vs Docker Desktop 4.101.0 (Docker VMM and Apple Virtualization) · 1 December 2026 · Apple M2 Max, 32 GB, macOS 26.6 · <b>every engine limited to 2 CPUs and 8 GB</b> · full run</p>
-<div class="kpi">
-<div><b>2.9x</b><span>Kiri faster than Docker VMM overall (geometric mean, 17 tests)</span></div>
-<div><b>15 / 17</b><span>tests won by Kiri against Docker VMM</span></div>
-<div><b>51 ms</b><span><code>docker run --rm</code>, 2.2x faster than Docker VMM</span></div>
-<div><b>1.21x</b><span>Docker VMM's own gain over Apple Virtualization</span></div>
-</div>
-
 <h2>Results (medians)</h2>
 <table>
 <tr><th>Test</th><th>Kiri</th><th>Docker VMM</th><th>Apple Virt.</th><th>Kiri vs Docker VMM</th></tr>
@@ -66,7 +56,7 @@ a{color:#1d4fa3}
 <li><b>Faster than Apple Virtualization on most tests.</b> <code>docker run</code> 21% faster, published-port throughput 3–4x higher, bind-mount reads and writes about 30% faster, build 11% faster.</li>
 <li><b>One clear step back:</b> named-volume writes with fsync fell from 1,946 to 822 MB/s (2.4x slower).</li>
 <li><b>Where it beats Kiri:</b> the small 3-layer build (333 against 495 ms) and bind-mount writes with fsync (1,895 against 1,481 MB/s).</li>
-<li>Docker's announcement reports about 2x on file-heavy work (repository search, <code>git worktree</code>, many small files). This suite does not run those checks, so it does not test that claim directly.</li>
+<li><a href="https://www.docker.com/blog/announcing-docker-vmm-ga/">Docker&rsquo;s announcement</a> reports about 2x on file-heavy work (repository search, <code>git worktree</code>, many small files). This suite does not run those checks, so it does not test that claim directly.</li>
 </ul>
 
 <h2>How it was run</h2>

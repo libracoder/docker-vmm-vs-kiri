@@ -15,6 +15,7 @@ import math
 import sys
 from pathlib import Path
 
+LEVEL = 1.10  # differences under 10% count as level (run-to-run noise)
 RUNS = [("kiri", "Kiri"), ("apple-vf", "Docker Desktop, Apple Virtualization"), ("docker-vmm", "Docker Desktop, Docker VMM")]
 
 NAMES = {
@@ -44,6 +45,7 @@ def load(folder):
     out = {}
     for m in run["measurements"]:
         if m.get("status") != "pass":
+            run.setdefault("_failed", []).append(m["name"])
             continue
         value = m.get("value")
         out[m["name"]] = {
@@ -65,12 +67,12 @@ def show(m):
 def ratio(kiri, other):
     """How many times faster Kiri is (above 1) or slower (below 1)."""
     if kiri["value"] is not None:
-        return kiri["value"] / other["value"]
-    return other["seconds"] / kiri["seconds"]
+        return kiri["value"] / other["value"] if other["value"] else float("inf")
+    return other["seconds"] / kiri["seconds"] if kiri["seconds"] else float("inf")
 
 
 def words(r):
-    if 0.95 <= r <= 1.05:
+    if 1 / LEVEL <= r <= LEVEL:
         return "level"
     if r > 1:
         return f"Kiri {r:.1f}x faster"
@@ -107,13 +109,16 @@ def main():
         lines.append(f"| {NAMES[t]} | {show(k)} | {show(a)} | {show(v)} | {words(r1)} | **{words(r2)}** |")
     vmm_vs_old = [ratio(data["docker-vmm"][0][t], data["apple-vf"][0][t]) for t in tests]
     lines += ["", "## Overall (geometric mean of the per-test ratios)", "",
-              f"- Kiri vs Docker VMM: **{geo(r_vmm):.1f}x** ({sum(r > 1.05 for r in r_vmm)} of {len(tests)} tests won by Kiri, "
-              f"{sum(r < 0.95 for r in r_vmm)} by Docker VMM)",
+              f"- Kiri vs Docker VMM: **{geo(r_vmm):.1f}x** ({sum(r > LEVEL for r in r_vmm)} of {len(tests)} tests won by Kiri, "
+              f"{sum(r < 1 / LEVEL for r in r_vmm)} by Docker VMM, the rest within 10%)",
               f"- Kiri vs Apple Virtualization: **{geo(r_old):.1f}x**",
               f"- Docker VMM vs Apple Virtualization: **{geo(vmm_vs_old):.2f}x**", ""]
-    skipped = data["kiri"][1].get("skipped") or []
-    if skipped:
-        lines.append("Skipped: " + "; ".join(f"{s.get('name')}: {s.get('reason')}" for s in skipped if isinstance(s, dict)))
+    for key, label in RUNS:
+        run = data[key][1]
+        notes = [f"{s.get('name')}: {s.get('reason')}" for s in (run.get("skipped") or []) if isinstance(s, dict)]
+        notes += [f"{name}: failed" for name in run.get("_failed", [])]
+        if notes:
+            lines.append(f"{label}, not compared: " + "; ".join(notes))
     report = "\n".join(lines) + "\n"
     (root / "report.md").write_text(report)
     print(report)
